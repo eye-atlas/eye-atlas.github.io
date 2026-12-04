@@ -307,6 +307,7 @@ function applyFilters(options = {}) {
   const area = $("area").value;
   const mine = $("my-filter").value;
   const bounds = $("in-view").checked && state.map ? state.map.getBounds() : null;
+  const hideEyelid = $("hide-eyelid").checked;
   state.filtered = sortUnits(state.data.units.filter((unit) => {
     const satelliteText = (unit.satellites || []).map((s) => `${s.name || ""} ${s.address || ""} ${s.postcode || ""}`).join(" ");
     const areaText = unit.area ? `${unit.area.nhs_region || ""} ${unit.area.health_area || ""} ${unit.area.local_authority || ""}` : "";
@@ -318,6 +319,7 @@ function applyFilters(options = {}) {
       && (!eyeAE || (eyeAE === "stated_no" ? unit.dedicated_eye_ae === "no" : emergencyKey(unit) === eyeAE))
       && (!size || sizeKey(unit) === size) && (!group || unit.group === group) && (!area || areaKeys(unit).includes(area))
       && (!mine || (mine === "any" ? status !== "none" : status === mine))
+      && (!hideEyelid || unit.surgery_scope !== "eyelid_only")
       && (!bounds || (hasCoordinates(unit) && bounds.contains([unit.latitude, unit.longitude])));
   }));
   if (!state.filtered.some((unit) => unit.id === state.selectedId)) state.selectedId = state.filtered[0]?.id ?? null;
@@ -337,6 +339,7 @@ function resetFilters() {
   fillAreaFilter();
   $("area").value = "";
   $("in-view").checked = false;
+  $("hide-eyelid").checked = false;
   applyFilters();
 }
 function sizeShort(unit) {
@@ -610,6 +613,11 @@ function renderDetails() {
     inferred.title = "The evidence for surgery at this site includes an inference. See the Main Unit record under Public evidence.";
     tags.append(inferred);
   }
+  if (unit.surgery_scope === "eyelid_only") {
+    const eyelid = element("span", "detail-tag inferred", "Eyelid surgery only");
+    eyelid.title = "The only eye surgery the provider states at this site is eyelid surgery. Other eye surgery is not stated; unknown is not no.";
+    tags.append(eyelid);
+  }
   const heading = element("h2", "", unit.name);
   heading.tabIndex = -1;
   header.append(element("p", "details-eyebrow", "Main eye surgery site"), heading, tags);
@@ -762,6 +770,18 @@ function renderDetails() {
     section.append(externalLink("CQC page for this location ↗", unit.ratings[0].evidence_url, "detail-website"));
     parts.rating = section;
   }
+  if (unit.trust_waits) {
+    const w = unit.trust_waits;
+    const section = detailSection("Eye waiting times (whole trust)", "waits-section", { key: "waits" });
+    const month = new Date(`${w.month}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    if (w.waiting != null) section.append(detailRow("Waiting for eye treatment", Math.round(w.waiting).toLocaleString("en-GB")));
+    if (w.within_18_weeks_percent != null) section.append(detailRow("Waiting 18 weeks or less", `${w.within_18_weeks_percent.toFixed(1)}%`));
+    if (w.median_weeks != null) section.append(detailRow("Median wait so far", `${w.median_weeks.toFixed(1)} weeks`));
+    if (w.over_52_weeks != null) section.append(detailRow("Waiting over 52 weeks", Math.round(w.over_52_weeks).toLocaleString("en-GB")));
+    section.append(element("p", "detail-small", `Trust-wide: these figures are for ${w.trust} as a whole${w.sites > 1 ? `, across all its sites (${w.sites} in this atlas)` : ""}, not for this site alone. NHS England referral-to-treatment statistics for ophthalmology, ${month}: people still waiting at the end of the month.`));
+    if (w.evidence_url) section.append(externalLink("NHS England waiting times \u2197", w.evidence_url, "detail-website"));
+    parts.waits = section;
+  }
   const outstanding = (state.data.tasks || []).filter(task => task.unit_id === unit.id && task.status !== "done");
   if (outstanding.length) {
     const review = detailSection("Needs further review", "", { key: "review", count: outstanding.length });
@@ -841,7 +861,7 @@ function renderDetails() {
   evidence.append(evidenceList);
   if (!evidenceRows.length) evidence.append(element("p", "detail-small", "No evidence has been attached to this record."));
   parts.evidence = evidence;
-  ["mine", "feedback", "location", "emergency", "contacts", "about", "rating", "review", "satellites", "staff", "onSite", "ids", "evidence"].forEach((key) => { if (parts[key]) panel.append(parts[key]); });
+  ["mine", "feedback", "location", "emergency", "contacts", "about", "rating", "waits", "review", "satellites", "staff", "onSite", "ids", "evidence"].forEach((key) => { if (parts[key]) panel.append(parts[key]); });
 }
 function renderResearch() {
   const tasks = state.data.tasks;
@@ -911,7 +931,7 @@ const csvCell = (value) => {
 };
 function exportCSV() {
   if (!state.filtered.length) return;
-  const columns = ["id", "name", "nation", "nhs_region", "health_area", "local_authority", "sector", "group", "city", "address", "postcode", "latitude", "longitude", "location_precision", "status", "verified_on", "review_due", "size_label", "size_measure", "size_value", "size_period", "cqc_rating", "cqc_rating_date", "dedicated_eye_ae", "eye_emergency_type", "eye_emergency_hours", "eye_emergency_access", "eye_emergency_url", "website"];
+  const columns = ["id", "name", "nation", "nhs_region", "health_area", "local_authority", "sector", "surgery_scope", "group", "city", "address", "postcode", "latitude", "longitude", "location_precision", "status", "verified_on", "review_due", "size_label", "size_measure", "size_value", "size_period", "cqc_rating", "cqc_rating_date", "dedicated_eye_ae", "eye_emergency_type", "eye_emergency_hours", "eye_emergency_access", "eye_emergency_url", "website"];
   const contactKinds = ["switchboard", "eye_department_phone", "eye_department_email", "eye_emergency_phone", "appointments_phone", "ebme_phone", "ebme_email", "medical_physics_phone", "procurement_email", "general_email", "parking"];
   const contactValue = (unit, kind) => (unit.contacts || []).filter((c) => c.kind === kind).map((c) => c.value).join(" | ");
   const aboutText = (unit) => (unit.profile || []).filter((p) => p.kind === "about").map((p) => p.value).join(" ");
@@ -1059,7 +1079,7 @@ function exportMyList() {
 
 ["search"].forEach((id) => $(id).addEventListener("input", () => applyFilters()));
 $("nation").addEventListener("change", fillAreaFilter);
-["nation", "area", "sector", "eye-ae", "size", "group", "my-filter", "sort", "in-view"].forEach((id) => $(id).addEventListener("change", () => applyFilters()));
+["nation", "area", "sector", "eye-ae", "size", "group", "my-filter", "sort", "in-view", "hide-eyelid"].forEach((id) => $(id).addEventListener("change", () => applyFilters()));
 window.addEventListener("hashchange", () => {
   const unit = siteFromLink();
   if (!unit || unit.id === state.selectedId) return;

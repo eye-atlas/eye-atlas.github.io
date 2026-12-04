@@ -52,3 +52,10 @@ Contains Care Quality Commission information, licensed under the Open Government
 https://www.cqc.org.uk/about-us/transparency/using-cqc-data
 
 An NHS hospital's rating covers the whole hospital, not its eye unit, and the atlas says so beside each one. The CQC logo is not used.
+
+## NHS England waiting times
+
+Contains NHS England referral to treatment (RTT) waiting times statistics, licensed under the Open Government Licence v3.0:
+https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/
+
+The figures are for a whole NHS trust, across all its sites, and the atlas says so beside each one. They are shown on NHS sites in England only.
