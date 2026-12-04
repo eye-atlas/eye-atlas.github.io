@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#143e3a">
+  <meta name="description" content="A local, evidence-led research atlas of UK hospital ophthalmology units.">
+  <title>UK Ophthalmology Atlas</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="atlas-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to atlas</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="UK Ophthalmology Atlas home">
+      <span>UK OPHTHALMOLOGY<span class="brand-sub">ATLAS</span></span>
+    </a>
+    <span class="local-badge"><span aria-hidden="true"></span>Local research workspace</span>
+  </header>
+  <main id="main">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">A clearer view of UK eye care</div>
+        <h1 id="page-title">Ophthalmology, mapped.</h1>
+        <p class="intro-copy">Every NHS and private eye surgery site we have found, each fact linked to its public source.</p>
+      </div>
+      <div class="intro-meta">
+        <span id="as-of">Loading research…</span>
+      </div>
+    </section>
+    <nav class="tabs" role="tablist" aria-label="Atlas workspace">
+      <button type="button" id="tab-atlas" role="tab" aria-selected="true" aria-controls="panel-atlas" tabindex="0" data-tab="atlas">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2.5 4 5-2 5 2 5-2v14l-5 2-5-2-5 2zM7.5 2v14m5-12v14"/></svg>Hospital atlas
+      </button>
+      <button type="button" id="tab-research" role="tab" aria-selected="false" aria-controls="panel-research" tabindex="-1" data-tab="research">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h12v14H5zM2 6h6M2 10h6M2 14h6m3-7h3m-3 4h3"/></svg>Research queue<span id="task-count" class="tab-count">0</span>
+      </button>
+      <button type="button" id="tab-sources" role="tab" aria-selected="false" aria-controls="panel-sources" tabindex="-1" data-tab="sources">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h11v13H6zM3 6v12h11M9 7h5m-5 4h5"/></svg>Source register
+      </button>
+    </nav>
+    <div id="loading" class="loading-state" role="status"><span class="loading-dot"></span>Opening the atlas…</div>
+    <form id="unlock" class="unlock" hidden>
+      <h2>Enter the password</h2>
+      <p>This copy of the atlas is for invited testers. The data stays locked until the right password is entered.</p>
+      <label for="unlock-password">Password</label>
+      <input id="unlock-password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="button-primary">Open the atlas</button>
+      <p id="unlock-error" class="unlock-error" role="alert" hidden></p>
+    </form>
+    <div id="load-error" class="load-error" role="alert" hidden>
+      <h2>The atlas could not be loaded.</h2>
+      <p>Check that the local atlas server is running, then try again.</p>
+      <button type="button" class="button-primary" id="retry">Try again</button>
+    </div>
+    <div id="workspace" hidden>
+      <section id="panel-atlas" role="tabpanel" aria-labelledby="tab-atlas">
+        <details class="coverage-banner">
+          <summary><span class="info-icon" aria-hidden="true">i</span><span id="coverage-short">Partial coverage: national research is in progress.</span><span class="coverage-more">What this covers</span></summary>
+          <p id="coverage-note">Partial coverage: national research is in progress.</p>
+        </details>
+        <div class="toolbar">
+          <div class="search-control">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+            <label class="sr-only" for="search">Search site, city, postcode or operator</label>
+            <input id="search" type="search" placeholder="Search site, city, postcode or operator" autocomplete="off">
+          </div>
+          <button type="button" id="clear-filters" class="text-button toolbar-link">Clear filters</button>
+          <button type="button" id="my-import" class="button-secondary" title="See where your own sites are: import, export or clear your list.">My list…</button>
+          <button type="button" id="export" class="button-secondary">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>Export CSV
+          </button>
+        </div>
+        <div class="filter-grid">
+          <div class="filter-control"><label for="nation">Nation</label><select id="nation">
+            <option value="">All nations and islands</option><option>England</option><option>Scotland</option><option>Wales</option><option>Northern Ireland</option><option>Isle of Man</option><option>Jersey</option><option>Guernsey</option>
+          </select></div>
+          <div class="filter-control"><label for="area">Area</label><select id="area"><option value="">All areas</option></select></div>
+          <div class="filter-control"><label for="sector">Sector</label><select id="sector">
+            <option value="">All sectors</option><option>NHS</option><option value="Public">Public (islands)</option><option>Private</option><option>Mixed</option>
+          </select></div>
+          <div class="filter-control"><label for="eye-ae">Eye emergency</label><select id="eye-ae">
+            <option value="">All services</option><option value="dedicated_eye_ae">Dedicated eye A&amp;E</option><option value="urgent_eye_clinic">Urgent eye clinic</option><option value="general_ae">General A&amp;E</option><option value="nhs_unconfirmed">NHS/public: not yet confirmed</option><option value="independent_none">Independent: none stated</option><option value="stated_no">Provider states no eye A&amp;E</option>
+          </select></div>
+          <div class="filter-control"><label for="size">Cataract volume</label><select id="size">
+            <option value="">Any</option><option value="large">Large: 3,000 or more</option><option value="medium">Medium: 1,000 to 2,999</option><option value="small">Small: under 1,000</option><option value="other">Other published figure</option><option value="none">No published figure</option>
+          </select></div>
+          <div class="filter-control"><label for="group">Operator</label><select id="group"><option value="">All operators</option></select></div>
+          <div class="filter-control"><label for="my-filter">My list</label><select id="my-filter">
+            <option value="">All sites</option><option value="any">On my list</option><option value="customer">Customer</option><option value="prospect">Prospect</option><option value="follow_up">Follow up</option><option value="not_relevant">Not relevant</option><option value="none">Not on my list</option>
+          </select></div>
+          <label class="check-control filter-check"><input type="checkbox" id="in-view"> In map view only</label>
+        </div>
+        <div class="atlas-layout">
+          <section class="directory" aria-labelledby="directory-title">
+            <div class="directory-heading"><div><h2 id="directory-title">Eye surgery sites</h2><p id="result-count" aria-live="polite"></p><p id="result-volume"></p></div><span class="count-bubble" id="unit-count">0</span></div>
+            <div class="directory-sort"><label for="sort">Sort by</label><select id="sort"><option value="name">Name (A to Z)</option><option value="volume">Cataract volume, highest first</option><option value="nearest">Nearest to the map centre</option><option value="added">Most recently added</option></select></div>
+            <div id="unit-list" class="unit-list"></div>
+            <div class="directory-note"><span aria-hidden="true">↳</span>Satellite clinics stay within their parent hospital record.</div>
+          </section>
+          <section class="map-panel" aria-label="Interactive hospital map">
+            <div id="map" aria-label="Map of eye surgery sites. The list beside it holds the same sites for keyboard use."></div>
+            <div class="map-toolbar"><span class="map-title"><span aria-hidden="true"></span><span id="map-title-text">Main sites</span></span><div><label class="colour-control">Colour by <select id="colour-by"><option value="sector">Sector</option><option value="emergency">Eye emergency</option><option value="size">Cataract volume</option><option value="rating">CQC rating</option><option value="mylist">My list</option></select></label><label class="satellite-toggle"><input type="checkbox" id="show-satellites"> Satellite clinics</label><button type="button" id="show-all" class="show-all" hidden>Show all sites</button><button type="button" id="fit-results">Fit results</button><button type="button" id="uk-view">UK view</button></div></div>
+            <div class="map-legend" id="map-legend" aria-label="Map key"></div>
+            <div id="map-warning" class="map-warning" role="status" hidden></div>
+          </section>
+          <aside id="unit-details" class="details-panel" aria-label="Selected site details"></aside>
+        </div>
+        <div class="atlas-footnote"><p>Location accuracy is stated per record. A postcode centroid is an approximate location. <a href="credits.txt" target="_blank" rel="noopener">Postcode data credits</a></p><p>Basemap © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · Internet needed for map tiles.</p></div>
+      </section>
+      <section id="panel-research" role="tabpanel" aria-labelledby="tab-research" hidden>
+        <div class="section-intro"><div><div class="eyebrow">Build the picture carefully</div><h2>Research queue</h2><p>Verification work comes before new map pins. Resolve the main hospital and its satellites together.</p></div><span class="section-badge">Read-only prototype</span></div>
+        <div id="research-summary" class="research-summary"></div>
+        <div id="task-list" class="task-grid"></div>
+        <div class="research-guidance"><h3>When is a hospital ready for the atlas?</h3><p>Confirm that it is a main ophthalmology unit, link official public evidence, check its parent relationships and record location precision. Leave capacity unknown until an attributable, dated measure is available.</p></div>
+      </section>
+      <section id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+        <div class="section-intro"><div><div class="eyebrow">Traceable from the start</div><h2>Source register</h2><p>Public datasets and official pages, with coverage, review dates and reuse notes kept alongside them.</p></div><span id="source-count" class="section-badge"></span></div>
+        <div class="source-notice">A source in this register is a research lead or evidence reference. It does not mean all of its hospitals have been reviewed or added.</div>
+        <div class="source-tools"><label class="sr-only" for="source-search">Search sources</label><input id="source-search" type="search" placeholder="Search sources by title, publisher or address" autocomplete="off"><span id="source-shown"></span></div>
+        <div id="source-list" class="source-grid"></div>
+        <button type="button" id="source-more" class="button-secondary source-more" hidden>Show 100 more</button>
+      </section>
+    </div>
+    <dialog id="my-dialog" class="my-dialog" aria-labelledby="my-dialog-title">
+      <h2 id="my-dialog-title">My list</h2>
+      <p>See where your own sites are. Import a spreadsheet of them and each one is marked on the map and in the list, so you can filter to your customers, or to everything you do not yet have.</p>
+      <p id="my-summary" class="my-summary"></p>
+      <h3>Import a CSV file</h3>
+      <ul class="my-help">
+        <li>One row per site. It needs at least one of these columns: <strong>postcode</strong>, <strong>identifier</strong> (a CQC location or NHS ODS site code) or <strong>id</strong> (the atlas id from an export).</li>
+        <li>Optional columns: <strong>name</strong> (used when several sites share a postcode), <strong>status</strong> (Customer, Prospect, Follow up or Not relevant) and <strong>note</strong>.</li>
+        <li>Rows with no status are marked Customer. Importing again updates the sites it matches and leaves the rest of your list alone.</li>
+      </ul>
+      <div class="my-actions">
+        <button type="button" id="my-choose" class="button-primary">Choose a CSV file</button>
+        <button type="button" id="my-template" class="button-secondary">Download a template</button>
+      </div>
+      <input type="file" id="my-import-file" accept=".csv,text/csv" hidden>
+      <p id="my-list-message" class="my-list-message" role="status" hidden></p>
+      <div id="my-unmatched" class="my-unmatched" hidden></div>
+      <h3>Keep or clear your list</h3>
+      <p class="my-private">Your list is saved in this browser on this computer only. It is not part of the evidence database and is not sent anywhere. Export it to keep a copy or move it to another computer.</p>
+      <div class="my-actions">
+        <button type="button" id="my-export" class="button-secondary">Export my list</button>
+        <button type="button" id="my-clear" class="button-secondary danger">Remove everything</button>
+        <button type="button" id="my-close" class="button-secondary my-close">Close</button>
+      </div>
+    </dialog>
+    <div id="live-message" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <footer class="site-footer"><span>UK Ophthalmology Atlas</span><span>Local prototype · Public sources only · Checked by AI, human sign-off pending</span></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Sources and third-party notices
+
+This local prototype does not grant an open-source licence to the project's own code. Dataset and software rights remain with their owners.
+
+## Leaflet
+
+Leaflet 1.9.4 is bundled under its BSD 2-Clause licence in `vendor/leaflet/LICENSE`.
+
+- Project: https://leafletjs.com/
+- Files retrieved from https://unpkg.com/leaflet@1.9.4/dist/ on 20 October 2026.
+- The app uses circle markers, so Leaflet's image-marker assets are not required.
+
+## Basemap
+
+Map data © OpenStreetMap contributors, under the Open Database Licence:
+https://www.openstreetmap.org/copyright
+
+Standard map tiles are fetched directly by the browser, only for interactive viewing:
+https://operations.osmfoundation.org/policies/tiles/
+
+The app does not download an offline tile collection. Internet access is needed for new basemap tiles. Local hospital records, filters and evidence remain usable without those tiles.
+
+## Postcode locations
+
+Three Great Britain postcode responses were retrieved from Postcodes.io on 20 October 2026, retained in `data/seed/`, and hashed in the source records. They provide ONS-derived representative postcode points, not surveyed hospital entrances. The API response itself does not identify a dataset release; no release date has been invented.
+
+The following notices use the year currently given by Postcodes.io:
+
+- Contains Ordnance Survey data © Crown copyright and database right 2025.
+- Contains Royal Mail data © Royal Mail copyright and database right 2025.
+- Contains National Statistics data © Crown copyright and database right 2025.
+- Contains NRS data © Crown copyright and database right 2025.
+
+Licence reference:
+https://postcodes.io/docs/licences/
+
+Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
+https://www.ons.gov.uk/methodology/geography/licences/
+
+Northern Ireland (BT) postcode responses are also included, for the Northern Ireland pins. They fall under the ONSPD licence: non-commercial use is free, and commercial use requires a licence from Land & Property Services. No such licence is held. See the official ONS licence page.
+
+The Isle of Man, Jersey and Guernsey pins use hospital locations from OpenStreetMap via Nominatim, because Postcodes.io has no coordinates for those postcodes. The responses are kept in `data/seed/osm-*.json`. © OpenStreetMap contributors, Open Database Licence.
+
+## Hospital pages and future datasets
+
+Hospital names, addresses and service facts are factual research references with direct links and review dates. No right to reproduce entire hospital websites, logos or private data is assumed. Dataset-specific reuse status is recorded in `research/source-register.json` and the database. A catalogued source is not an imported dataset.
+
+## Regulator ratings
+
+Where a site shows a Care Quality Commission rating, it was read from that location's public page on cqc.org.uk and links to it.
+Contains Care Quality Commission information, licensed under the Open Government Licence v3.0:
+https://www.cqc.org.uk/about-us/transparency/using-cqc-data
+
+An NHS hospital's rating covers the whole hospital, not its eye unit, and the atlas says so beside each one. The CQC logo is not used.
